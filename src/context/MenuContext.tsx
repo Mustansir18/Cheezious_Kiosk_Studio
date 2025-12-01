@@ -2,7 +2,6 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
-import { menuItems as initialMenuItems, menuCategories as initialMenuCategories } from '@/lib/data';
 import type { MenuItem, MenuCategory } from '@/lib/types';
 
 interface MenuData {
@@ -23,77 +22,61 @@ interface MenuContextType {
 
 const MenuContext = createContext<MenuContextType | undefined>(undefined);
 
-const MENU_STORAGE_KEY = 'cheeziousMenu';
-
-const initialData: MenuData = {
-    items: initialMenuItems,
-    categories: initialMenuCategories,
-};
-
 export const MenuProvider = ({ children }: { children: ReactNode }) => {
-  const [menu, setMenu] = useState<MenuData>(initialData);
+  const [menu, setMenu] = useState<MenuData>({ items: [], categories: [] });
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const storedMenu = localStorage.getItem(MENU_STORAGE_KEY);
-      if (storedMenu) {
-        const parsed = JSON.parse(storedMenu);
-        if (parsed.items && parsed.categories) {
-            setMenu(parsed);
+    const fetchMenu = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch('/api/menu');
+        if (!response.ok) {
+          throw new Error('Failed to fetch menu');
         }
+        const data = await response.json();
+        setMenu({ items: data.menuItems, categories: data.menuCategories });
+      } catch (error) {
+        console.error("Could not load menu from API", error);
+        // Optionally, set to some default/empty state
+        setMenu({ items: [], categories: [] });
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      console.error("Could not load menu from local storage", error);
-    } finally {
-      setIsLoading(false);
-    }
+    };
+
+    fetchMenu();
   }, []);
 
-  useEffect(() => {
-    try {
-        if (!isLoading) {
-            localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menu));
-        }
-    } catch (error) {
-      console.error("Could not save menu to local storage", error);
-    }
-  }, [menu, isLoading]);
 
   const addCategory = useCallback((category: Omit<MenuCategory, 'id'>) => {
-    const newCategory: MenuCategory = { ...category, id: crypto.randomUUID() };
-    setMenu(m => ({ ...m, categories: [...m.categories, newCategory] }));
+    // This would now be a POST request to /api/menu/categories
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   const updateCategory = useCallback((updatedCategory: MenuCategory) => {
-    setMenu(m => ({
-        ...m,
-        categories: m.categories.map(c => c.id === updatedCategory.id ? updatedCategory : c)
-    }));
+    // This would now be a PUT request to /api/menu/categories/:id
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   const deleteCategory = useCallback((id: string) => {
-    setMenu(m => ({ 
-        ...m, 
-        categories: m.categories.filter(c => c.id !== id),
-        items: m.items.filter(i => i.categoryId !== id) // Also remove items in that category
-    }));
+    // This would now be a DELETE request to /api/menu/categories/:id
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   const addItem = useCallback((item: Omit<MenuItem, 'id'>) => {
-    const newItem: MenuItem = { ...item, id: crypto.randomUUID() };
-    setMenu(m => ({ ...m, items: [...m.items, newItem] }));
+    // This would now be a POST request to /api/menu/items
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   const updateItem = useCallback((updatedItem: MenuItem) => {
-    setMenu(m => ({
-        ...m,
-        items: m.items.map(i => i.id === updatedItem.id ? updatedItem : i)
-    }));
+    // This would now be a PUT request to /api/menu/items/:id
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   const deleteItem = useCallback((id: string) => {
-    setMenu(m => ({ ...m, items: m.items.filter(i => i.id !== id) }));
+    // This would now be a DELETE request to /api/menu/items/:id
+    throw new Error("Functionality not migrated to SQL yet.");
   }, []);
 
   return (
